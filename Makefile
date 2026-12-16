@@ -64,11 +64,11 @@ test-slow:
 	@echo "Running tests and showing slowest tests..."
 	@$(GOTEST) -count=1 -v $(GOFLAGS) ./tests/... 2>&1 | grep -E "^--- PASS:" | grep -v "(0.00s)" | sed 's/^--- PASS: /  /' | sort -t'(' -k2 -rn
 
-# Benchmark tool token costs
+# Benchmark tool token costs (ENABLE_ADDITIONAL_TOOLS defaults to github)
 .PHONY: benchmark-tokens
 benchmark-tokens:
-	@echo "Analysing token costs for all tools..."
-	ENABLE_ADDITIONAL_TOOLS=github $(GOTEST) -count=1 -v ./tests/benchmarks -run TestToolTokenCost \
+	@echo "Analysing token costs for enabled tools..."
+	ENABLE_ADDITIONAL_TOOLS="$(or $(ENABLE_ADDITIONAL_TOOLS),github)" $(GOTEST) -count=1 -v ./tests/benchmarks -run TestToolTokenCost \
 		$(if $(PER_TOOL_MAX),-per-tool-max=$(PER_TOOL_MAX)) \
 		$(if $(TOTAL_MAX),-total-max=$(TOTAL_MAX)) \
 		$(if $(WARN_THRESHOLD),-warn-threshold=$(WARN_THRESHOLD)) \
@@ -215,7 +215,7 @@ help:
 	@echo "  run-http		: Run the server with Streamable HTTP transport"
 	@echo "  test 			: Run all tests (including external dependencies)"
 	@echo "  test-fast		: Run fast tests (no external dependencies)"
-	@echo "  benchmark-tokens	: Analyse token costs for all tools"
+	@echo "  benchmark-tokens	: Analyse token costs for enabled tools"
 	@echo "  list-tools		: List all tool definitions as seen by MCP clients"
 	@echo "  test-docling-vlm	: Run VLM/LLM integration tests (requires .env configuration)"
 	@echo "  gosec			: Run gosec security tests"
