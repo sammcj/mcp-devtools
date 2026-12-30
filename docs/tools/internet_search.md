@@ -39,6 +39,10 @@ Requires free API key
 - **Internet Search**: Fast, privacy-focused search with high-quality results
 - **Note**: Requires Kagi API key (requires Kagi subscription and search API enabled, see https://help.kagi.com/kagi/api/search.html)
 
+### Keenable Search
+- **Web Search**: General web search with optional site and publication-date filters
+- **Note**: Requires `KEENABLE_API_KEY`. Set `provider` to `keenable` in the tool call to use it.
+
 ## Configuration
 
 Example MCP Client Configuration:
@@ -101,6 +105,21 @@ KAGI_API_KEY="your-kagi-api-key"
 ```
 
 **Note**: Kagi API access requires an active Kagi subscription. API tokens can be generated from your Kagi account settings.
+
+### Keenable Search Setup
+Set `KEENABLE_API_KEY` to enable Keenable as an optional alternative to Google Custom Search.
+
+```json
+{
+  "query": ["golang best practices"],
+  "provider": "keenable",
+  "count": 5,
+  "keenable_site": "go.dev",
+  "keenable_published_after": "1mo"
+}
+```
+
+Keenable supports only `web` searches and returns 1 to 50 results. `keenable_site` and `keenable_published_after` are optional. Keenable is never used as the default or as an automatic fallback, and an error from Keenable is returned directly. See the [Keenable Search API reference](https://docs.keenable.ai/api-reference/search).
 
 ### SearXNG Setup
 For self-hosted or public SearXNG instances:
@@ -286,7 +305,7 @@ While intended to be activated via a prompt to an agent, below are some example 
 ### Core Parameters
 - **`type`** (optional): Search type - `web`, `image`, `news`, `video`, `local` (default: `web`)
 - **`query`** (required): Array of search query strings - multiple queries execute in parallel
-- **`provider`** (optional): Provider to use - `brave`, `google`, `kagi`, `searxng`, `duckduckgo`
+- **`provider`** (optional): Provider to use - `brave`, `google`, `kagi`, `searxng`, `duckduckgo`, `keenable`
 - **`count`** (optional): Number of results per query to return
 
 ### Brave-Specific Parameters

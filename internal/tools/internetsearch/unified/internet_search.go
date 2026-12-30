@@ -20,6 +20,7 @@ import (
 	"github.com/sammcj/mcp-devtools/internal/tools/internetsearch/duckduckgo"
 	"github.com/sammcj/mcp-devtools/internal/tools/internetsearch/google"
 	"github.com/sammcj/mcp-devtools/internal/tools/internetsearch/kagi"
+	"github.com/sammcj/mcp-devtools/internal/tools/internetsearch/keenable"
 	"github.com/sammcj/mcp-devtools/internal/tools/internetsearch/searxng"
 	"github.com/sirupsen/logrus"
 )
@@ -79,6 +80,10 @@ func init() {
 
 	if kagiProvider := kagi.NewKagiProvider(); kagiProvider != nil && kagiProvider.IsAvailable() {
 		tool.providers["kagi"] = kagiProvider
+	}
+
+	if keenableProvider := keenable.NewProvider(); keenableProvider != nil && keenableProvider.IsAvailable() {
+		tool.providers["keenable"] = keenableProvider
 	}
 
 	if searxngProvider := searxng.NewSearXNGProvider(); searxngProvider != nil && searxngProvider.IsAvailable() {
@@ -216,6 +221,17 @@ Search Types: %v`,
 				mcpapi.Description("Safe search filter for SearXNG (0: None, 1: Moderate, 2: Strict)"),
 				mcpapi.Enum("0", "1", "2"),
 				mcpapi.DefaultString("1"),
+			),
+		)
+	}
+
+	if _, ok := t.providers["keenable"]; ok {
+		toolOptions = append(toolOptions,
+			mcpapi.WithString("keenable_site",
+				mcpapi.Description("Restrict results to one site, including subdomains (Keenable only)"),
+			),
+			mcpapi.WithString("keenable_published_after",
+				mcpapi.Description("Only pages published after this date, e.g. 2026-12-01 or 7d (Keenable only)"),
 			),
 		)
 	}
@@ -487,6 +503,10 @@ func (t *InternetSearchTool) getOrderedProviders(searchType, userRequestedProvid
 
 	// Add any remaining providers not in priority order (for future extensibility)
 	for providerName, provider := range t.providers {
+		// Keenable is used only when explicitly requested.
+		if providerName == "keenable" {
+			continue
+		}
 		if !slices.Contains(orderedProviders, providerName) && t.providerSupportsType(provider, searchType) {
 			orderedProviders = append(orderedProviders, providerName)
 		}
@@ -664,6 +684,9 @@ func (t *InternetSearchTool) ProvideExtendedInfo() *tools.ExtendedHelp {
 	}
 	if t.hasProvider("searxng") {
 		providerDescriptions = append(providerDescriptions, "SearXNG (requires instance URL) offers language options")
+	}
+	if t.hasProvider("keenable") {
+		providerDescriptions = append(providerDescriptions, "Keenable (web search, must be explicitly selected) supports site and publication-date filters")
 	}
 	if t.hasProvider("duckduckgo") {
 		providerDescriptions = append(providerDescriptions, "DuckDuckGo (always available)")
